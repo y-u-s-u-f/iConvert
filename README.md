@@ -1,4 +1,4 @@
-# iConvert
+# zConvert
 Simple, straightforward, lightning-fast image converter.
 
 ### My Problem with Traditional Converters:
@@ -8,4 +8,4 @@ Simple, straightforward, lightning-fast image converter.
 - Safety. I might download malware.
 - Privacy. I have no way to tell if they are saving the image I converted on their servers.
 
-iConvert solves all these problems. You can upload, convert, and download your image within 5 seconds. No ads, and free forever. We are also open source you can be assured there is no malware.
+zConvert solves all these problems. You can upload, convert, and download your image within 5 seconds. No ads, and free forever. We are also open source you can be assured there is no malware.
