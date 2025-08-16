@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Image Converter</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Theme init (run ASAP to avoid flash) -->
+    <script src="theme.js"></script>
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- App styles -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+
+    <!-- App script -->
+    <script src="app.js" defer></script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-300">
+
+    <div id="app-container" class="w-full max-w-4xl mx-auto p-4 my-10">
+
+        <!-- Initial Upload View -->
+        <div id="upload-view">
+            <input type="file" id="file-input" class="hidden" accept="image/*" multiple>
+            <label for="file-input" id="initial-drop-area" class="w-full flex flex-col items-center justify-center h-80 border-4 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl cursor-pointer bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300">
+                <div class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+                    <svg class="w-12 h-12 mb-4 text-blue-500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"/></svg>
+                    <p class="mb-2 text-xl font-bold"><span class="text-blue-600">Click to upload</span> or drag and drop</p>
+                    <p class="text-md text-gray-500 dark:text-gray-400">Convert single images or batches. You can also paste images or links with Ctrl+V.</p>
+                </div>
+            </label>
+        </div>
+
+        <!-- Single File View -->
+        <div id="single-file-view" class="hidden">
+            <div id="preview-section" class="mb-6 p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-md">
+                <img id="preview-image" src="" alt="Image Preview" class="max-w-full max-h-96 mx-auto rounded-lg">
+                <div id="image-info" class="flex justify-center items-center gap-2 text-center text-gray-600 dark:text-gray-400 mt-4 font-medium"></div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-md overflow-hidden mb-6">
+                <div id="single-results-list" class="divide-y divide-gray-200 dark:divide-gray-700"></div>
+            </div>
+        </div>
+
+        <!-- Batch Conversion View -->
+        <div id="batch-view" class="hidden">
+            <div class="p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-md mb-6">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <label for="format-select" class="font-semibold text-lg">Convert all to:</label>
+                        <select id="format-select" class="bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-2 font-semibold">
+                            <option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WEBP</option><option value="gif">GIF</option><option value="bmp">BMP</option>
+                        </select>
+                    </div>
+                    <button id="download-zip-button" class="w-full sm:w-auto bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-all duration-300 shadow-sm flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        Download All (.zip)
+                    </button>
+                </div>
+                <div id="batch-size-info" class="mt-4 text-center sm:text-right text-sm text-gray-600 dark:text-gray-400 font-medium"></div>
+            </div>
+            <div id="file-list" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button / Animating Drop Zone -->
+    <button id="add-more-button" class="hidden fixed bottom-8 left-8 w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:bg-blue-700 transition-all duration-300 ease-in-out z-20">
+        <svg class="plus-icon w-8 h-8 text-white absolute" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        <div class="drop-text-container absolute text-center">
+             <svg class="w-24 h-24 text-blue-500 mx-auto mb-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"/></svg>
+            <h2 class="text-3xl font-bold text-gray-700 dark:text-gray-200">Drop files anywhere</h2>
+        </div>
+    </button>
+</body>
+</html>
